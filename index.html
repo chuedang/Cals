@@ -39,7 +39,7 @@ body{background:linear-gradient(#0d0b24,#2a1638 50%,#6e2a55 82%,#c4567f) fixed;c
 <section id="s-env">
   <h2>มีจดหมายถึงอ้วน</h2>
   <button id="env" aria-label="เปิดจดหมาย"><img src="assets/s3.png" alt=""></button>
-  <p>จิ้มซองเลยยย เค้าตั้งใจเขียนมากนะ</p>
+  <p>จิ้มซองเลยอ้วน เค้าตั้งใจเขียนมากนะ</p>
 </section>
 
 <section id="s-letter">
@@ -153,6 +153,27 @@ img{max-width:100%}
     if (!lanes.length) lanes = [0, 1, 2, 3, 4].sort(() => Math.random() - .5);
     return lanes.pop();
   };
+  // โหลดรูป/วิดีโอรอไว้ตั้งแต่เปิดหน้าเว็บ
+  const cache = new Map();
+  let loaded = 0, total = 0, waiting = false;
+  const showWait = () => { if (waiting) $('count').textContent = 'รอแปปน้า' + (total ? ` ${loaded}/${total}` : '...'); };
+  const load = src => new Promise(resolve => {
+    const el = media(src);
+    cache.set(src, el);
+    let ended = false;
+    const ok = () => { if (ended) return; ended = true; loaded++; showWait(); resolve(); };
+    setTimeout(ok, 20000); // กันค้าง ถ้าไฟล์ไหนช้ามาก
+    if (isVideo(src)) { el.preload = 'auto'; el.onloadeddata = el.onerror = ok; el.load(); }
+    else el.decode().then(ok, ok);
+  });
+  const ready = mediaReady.then(async all => {
+    const files = all.filter(src => !/(^|\/)jig(z\.jpg|\.png)$/i.test(src));
+    total = files.length;
+    showWait();
+    await Promise.all(files.map(load));
+    return files;
+  });
+  ['image/jigz.jpg', 'image/jig.png'].forEach(src => new Image().src = src);
   function drop(animate) {
     const src = list[n], i = n++;
     const W = phoneW(), left = (innerWidth - W) / 2;
@@ -163,13 +184,15 @@ img{max-width:100%}
     const tilt = rand(-14, 14);
     const card = document.createElement('div');
     card.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${tilt}deg)`;
-    card.append(media(src));
+    const shown = cache.get(src) || media(src);
+    card.append(shown);
     card.onclick = () => {
       const el = media(src);
       big.replaceChildren(el); big.style.display = 'grid';
       if (isVideo(src)) el.muted = false;
     };
     pile.append(card);
+    if (isVideo(src)) shown.play().catch(() => {});
     if (!animate) return;
     // โยกเบา ๆ แต่ละใบโยกไม่เท่ากันและเร็วไม่เท่ากัน
     const sway = rand(5, 14) * (Math.random() < .5 ? -1 : 1), turn = rand(2, 5);
@@ -182,7 +205,12 @@ img{max-width:100%}
     card.animate(frames, { duration: rand(4500, 7000), fill: 'backwards', easing: 'linear' });
   }
   window.startMemory = async () => {
-    list = (await mediaReady).filter(src => !/(^|\/)jig(z\.jpg|\.png)$/i.test(src));
+    waiting = true;
+    showWait();
+    $('toQuiz').style.visibility = 'hidden';
+    list = await ready;
+    waiting = false;
+    $('toQuiz').style.visibility = '';
     if (stopped) return;
     if (!list.length) { $('count').textContent = 'ยังไม่เจอรูปในโฟลเดอร์ image'; return; }
     $('count').textContent = 'อยากดูรูปไหนชัด ๆ ก็จิ้มได้เลยน้า';
@@ -317,7 +345,7 @@ img{max-width:100%}
     setTimeout(() => pile.remove(), 1200);
     burst();
     env.classList.remove('onpile');
-    hint.textContent = 'จิ้มอีกที เค้าตั้งใจเขียนมากนะ';
+    hint.textContent = 'จิ้มซองอีกที เค้าตั้งใจเขียนมากนะ';
   };
 })();
 </script>
