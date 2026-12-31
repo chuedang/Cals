@@ -1,488 +1,324 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>บันทึกแคลอรี่</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet">
-<style>
-@property --p{syntax:'<number>';inherits:false;initial-value:0}
-:root{--ink:#14261c;--g:#1f6b45;--lime:#c6f24e;--red:#ff5a36;--line:#dde8da}
-*{box-sizing:border-box;margin:0}
-body{font:15px/1.5 Prompt,sans-serif;background:#eef5ea;color:var(--ink);padding:18px 14px 110px;max-width:480px;margin:auto}
-h2{font-size:18px;font-weight:600;margin-bottom:10px}
-small{color:#66776c}
-.card{background:#fff;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #1f6b4512}
-.hero{background:var(--ink);color:#fff}.hero small{color:#b7cabd!important}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.big{font-size:28px;font-weight:600}
-input,button{font:inherit;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;min-width:0}
-input:focus{outline:0;border-color:var(--g)}
-button{cursor:pointer;border:0;background:var(--g);color:#fff;font-weight:600;transition:transform .15s}
-button:active{transform:scale(.92)}
-:focus-visible{outline:3px solid var(--red)}
-select{display:none}
-.plain{background:#eef5ea;color:var(--ink);padding:5px 11px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;width:100%}
-.chips button{background:#eef5ea;color:var(--ink);font-weight:400;padding:7px 13px;border-radius:99px}
-.chips button.on{background:var(--lime);font-weight:600;box-shadow:inset 0 0 0 2px var(--ink)}
-.foods{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
-.foods button{flex:0 0 118px;background:#f5f9f3;color:var(--ink);display:flex;flex-direction:column;align-items:center;font-size:13px}
-.foods button.on{background:var(--lime);box-shadow:inset 0 0 0 2px var(--ink)}
-.foods img{width:64px;height:64px}.foods i{font-size:44px;font-style:normal}
-#week{display:flex;justify-content:space-between;margin:12px 0}
-#week button{background:#fff;color:var(--ink);padding:8px 0;width:13%;border-radius:99px}
-#week i{display:block;width:10px;height:10px;border-radius:50%;background:var(--line);margin:4px auto 0}
-#week .has i{background:var(--red)}
-#week .sel{background:var(--ink);color:#fff}
-.ring{width:190px;height:190px;border-radius:50%;margin:14px auto;display:grid;place-items:center;text-align:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#ffffff22 0);animation:fill 1s ease-out forwards;position:relative;--p:var(--to)}
-.ring:before{content:'';position:absolute;inset:16px;border-radius:50%;background:var(--ink)}
-.ring div{position:relative}
-@keyframes fill{from{--p:0}}
-.bar{position:relative;height:12px;background:#8883;border-radius:9px;margin:20px 0 8px}
-.bar b{position:absolute;inset:0 auto 0 0;border-radius:9px;transition:width .5s}
-.bar u{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;border-radius:4px}
-.thin{height:8px;margin:4px 0}
-.macro{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.label .field,.label label,.line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:7px 0;gap:8px}
-.label label.sub{padding-left:24px;color:#506457}
-.label label:not(.sub){font-weight:600}
-.label input{width:110px;text-align:right;padding:4px 10px}
-.label input.wide{width:200px;text-align:left}
-.label p{border-bottom:8px solid var(--ink);padding:10px 0 4px}
-.full{width:100%;margin-top:12px;padding:13px}
-img{width:48px;height:48px;object-fit:cover;border-radius:14px}
-.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.item div{flex:1}
-.step button{width:42px;height:42px;font-size:20px}.step input{width:74px;text-align:center}
-nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:420px;margin:auto;display:flex;gap:6px;padding:8px;background:var(--ink);border-radius:99px}
-nav button{flex:1;background:none;border-radius:99px}
-nav .on{background:var(--lime);color:var(--ink)}
-section{display:none}section.on{display:block;animation:up .3s}
-@keyframes up{from{opacity:0;transform:translateY(10px)}}
-#toast{position:fixed;top:14px;left:50%;translate:-50%;width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:10px 18px;border-radius:16px;z-index:9}
-#toast:empty{display:none}
-.busy:after{content:'⏳ กำลังซิงก์…';position:fixed;top:10px;right:10px;background:var(--lime);padding:5px 12px;border-radius:99px;z-index:8}
-.pop{position:fixed;font-size:28px;pointer-events:none;animation:pop 1s ease-out forwards}
-@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-
-/* ===== Theme: teal + apricot (สีและสไตล์) ===== */
-:root{--bg:#f7f6f2;--surface:#fff;--tint:#eaf1ef;--soft:#f1f3f0;--ink:#172b2a;--muted:#586a68;--line:#e2e6e2;
---g:#1f5f5b;--accent:#e8964f;--accent-soft:#fbe0c6;--track:#dde3e0;--red:#b5443a;
---r-card:20px;--r-ctl:12px;--shadow:0 0 0 1px #172b2a0a,0 4px 16px #172b2a0d}
-body{background:var(--bg)}
-small{color:var(--muted)}
-.card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow)}
-.hero{background:var(--tint);color:var(--ink);box-shadow:0 0 0 1px #1f5f5b1f,0 8px 24px #1f5f5b14}
-.hero small{color:var(--muted)!important}
-.ring{background:conic-gradient(var(--c) calc(var(--p)*1%),#cfddd8 0)}
-.ring:before{background:var(--surface);box-shadow:0 2px 10px #172b2a14}
-.ring .big{color:var(--ink)}
-.bar{background:var(--track)}
-.bar u{box-shadow:0 0 0 2px var(--surface)}
-input,button,.foods img,img{border-radius:var(--r-ctl)}
-input{border-color:var(--line);background:var(--surface)}
-input:focus{border-color:var(--g)}
-button{background:var(--g);color:#fff}
-.full{box-shadow:0 4px 12px #1f5f5b33}
-:focus-visible{outline-color:var(--accent)}
-.plain{background:var(--soft);color:var(--ink)}
-.chips button{background:var(--soft);color:var(--muted);border-radius:99px}
-.chips button.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent)}
-.foods button{background:var(--soft);color:var(--ink)}
-.foods button.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
-#week button{background:var(--surface);color:var(--muted);box-shadow:var(--shadow);border-radius:99px}
-#week i{background:var(--track)}
-#week .has i{background:var(--accent)}
-#week .sel{background:var(--g);color:#fff}
-#week .sel i{box-shadow:0 0 0 1px #fff}
-.label label.sub{color:var(--muted)}
-.label p{border-bottom-color:var(--g)}
-nav{background:var(--surface);box-shadow:0 0 0 1px var(--line),0 8px 24px #172b2a1f}
-nav button{background:none;color:var(--muted);box-shadow:none;border-radius:99px}
-nav .on{background:var(--accent-soft);color:var(--ink)}
-.busy:after{background:var(--accent-soft);color:var(--ink)}
-.bar{margin:34px 0 32px}
-.bar em{position:absolute;bottom:100%;left:50%;translate:-50%;font:600 11px/1.6 Prompt,sans-serif}
-.bar em.low{bottom:auto;top:100%}
-.thin{margin:4px 0}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
-th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}td small{display:block}
-.hb{margin:8px 0}.hb>div:last-child{height:12px;background:var(--soft);border-radius:9px}.hb i{display:block;height:100%;border-radius:9px}
-.vb{display:flex;align-items:flex-end;gap:6px;padding-top:6px}.vb>div{flex:1;min-width:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px}
-.vb i{width:70%;border-radius:8px 8px 3px 3px}.vb small{font-size:10px;line-height:1.3;height:40px;text-align:center;overflow-wrap:anywhere}
-.pie{width:190px;height:190px;border-radius:50%;margin:12px auto}
-header{display:flex;justify-content:flex-end;margin-bottom:8px}
-dialog{border:0;border-radius:20px;padding:18px;width:min(92vw,360px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0006;margin:auto}
-dialog::backdrop{background:#0008}dialog input{width:100%}
-.hit{display:block;width:100%;text-align:left;margin-top:6px;background:var(--soft);color:var(--ink);font-weight:400}
-html[data-theme=dark]{color-scheme:dark;--bg:#101817;--surface:#1a2523;--tint:#1f302e;--soft:#253331;--ink:#e8efed;--muted:#9db0ad;--line:#334441;--g:#2b7d75;--accent-soft:#5c3f24;--track:#354441}
-.ring{background:conic-gradient(var(--c) calc(var(--p)*1%),var(--track) 0)}
-#toast{background:var(--g)}
-/* โหมด PC */
-html.pc body{max-width:1560px;padding:14px 18px;display:flex;flex-direction:column;position:relative}
-html.pc header{position:absolute;top:20px;right:18px;margin:0}
-html.pc nav{position:static;order:-1;align-self:flex-start;margin:0 0 14px;max-width:none;border-radius:99px}
-html.pc nav button{flex:none;white-space:nowrap;padding:8px 20px}
-html.pc .card{margin:0}
-html.pc section.on{display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
-@media(min-width:1000px) and (min-height:600px){
-html.pc body{height:100vh;height:100dvh}
-html.pc section.on{flex:1;min-height:0}
-html.pc section.on:not(#today)>*{max-height:100%;overflow:auto}
-html.pc section.on:not(#today){grid-template-rows:minmax(0,1fr)}
-html.pc #today.on{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head week week week" "hero macro add meals" "hero nut add meals";align-items:stretch}
-html.pc #today>.row{grid-area:head}html.pc #week{grid-area:week;margin:0}html.pc #sum{display:contents}
-html.pc #sum>.hero{grid-area:hero}html.pc #sum>.macro{grid-area:macro}html.pc #nutbox{grid-area:nut}html.pc #add{grid-area:add}html.pc #meals{grid-area:meals}
-html.pc #today>.card,html.pc #sum>.card{overflow:auto;min-height:0}
-}
-/* หน้าโหลด */
-#load{width:auto;min-width:220px;text-align:center;padding:26px 34px;border-radius:28px;outline:0}
-#load::backdrop{background:#10201f99;backdrop-filter:blur(5px)}
-.spin{position:relative;width:96px;height:96px;margin:0 auto 14px;display:grid;place-items:center}
-.spin i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1fa39a,#f2b134,#f07c41,#d473b4,#8b6bc7,#1fa39a);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,#0000 calc(100% - 9px),#000 calc(100% - 8px));animation:turn 1s linear infinite}
-.spin span{font-size:40px;animation:hop .8s ease-in-out infinite alternate}
-@keyframes turn{to{transform:rotate(1turn)}}
-@keyframes hop{to{transform:translateY(-8px) scale(1.08)}}
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>เซอร์ไพรส์ของอ้วน</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>
+body{background:linear-gradient(#0d0b24,#2a1638 50%,#6e2a55 82%,#c4567f) fixed;color:#ffe9f1}
+#box{border-color:#ffc2d8;background:repeating-linear-gradient(45deg,#d9668a 0 5px,#b94e74 5px 10px);color:#fff}
+#frame,article{box-shadow:0 0 30px #ff8fb566}
 </style>
 </head>
 <body>
-<header><button type="button" class="plain" id="gear">⚙️ ตั้งค่า</button></header>
-<dialog id="set"><h2>ตั้งค่า</h2><b>หน้าจอ</b><div class="chips"><button type="button" data-m="mobile">📱 มือถือ</button><button type="button" data-m="pc">💻 PC</button></div>
-<b>ธีม</b><div class="chips"><button type="button" data-theme="light">☀️ สว่าง</button><button type="button" data-theme="dark">🌙 มืด</button></div>
-<b>USDA API key</b><input id="key" placeholder="เว้นว่างได้ (ใช้ DEMO_KEY)"><button type="button" class="full" data-close>ปิด</button></dialog>
-<dialog id="ed"><h2 id="edname"></h2><p><small>ปริมาณ</small></p><input id="edqty" type="number" step="any" min="0"><div class="chips" id="edmode"></div><small>มื้อ</small><div class="chips" id="edmeal"></div><button type="button" class="full" id="edsave">บันทึกการแก้ไข</button><button type="button" class="full plain" data-close>ยกเลิก</button></dialog>
-<section id="today" class="on">
-  <div class="row"><h2>บันทึกประจำวัน</h2><input type="date" id="date"></div>
-  <div id="week"></div>
-  <div id="sum"></div>
-  <div class="card" id="add">
-    <h2>เพิ่มมื้ออาหาร</h2>
-    <div><select id="meal"><option value="เช้า">🌅 เช้า</option><option value="กลางวัน">☀️ กลางวัน</option><option value="เย็น">🌙 เย็น</option><option value="ของว่าง">🍪 ของว่าง</option></select><input id="find" placeholder="🔍 ค้นหาอาหาร" style="width:100%"><select id="pick"></select></div>
-    <div id="basis" style="margin-top:8px"></div>
-    <div class="chips" id="mode"><button type="button" data-g="0"></button><button type="button" data-g="1"></button></div>
-    <div class="row" style="margin-top:8px"><span class="row step"><button data-q="-0.5">−</button><input id="qty" type="number" value="1" min="0.1" step="0.1" aria-label="จำนวนหน่วยบริโภค"><button data-q="0.5">+</button></span><b id="pre"></b></div>
-    <button id="eat" class="full">🍽️ บันทึกมื้อนี้</button>
+<canvas id="sky"></canvas><div id="deco"></div>
+
+<section id="s-match" class="on">
+  <img class="bob mid" src="assets/s11.png" alt="">
+  <h1>มีอะไรจะให้อ้วนดู</h1>
+  <p id="hint">อ้วน จุดไม้ขีดให้เค้าหน่อยน้า ถูไปถูมาตรงข้างล่างนี่เลย</p>
+  <div id="stage">
+    <div id="rocket"><img src="assets/s41.png" alt="กล่องพลุ"><i id="fuse"></i></div>
+    <div id="box">ถูตรงนี้น้า</div>
+    <div id="match"><b></b></div>
   </div>
-  <div class="card" id="meals"></div>
 </section>
 
-<section id="food">
-  <div class="card">
-    <h2>ค้นหาข้อมูลจากเน็ต</h2>
-    <div class="row"><input id="web" placeholder="เช่น banana หรือเลขบาร์โค้ด" style="flex:1"><button type="button" id="websearch">ค้นหา</button></div>
-    <small>แหล่งข้อมูล: USDA (พิมพ์ภาษาอังกฤษ) และ Open Food Facts</small>
-    <div id="hits" style="max-height:260px;overflow:auto;margin-bottom:12px"></div>
-    <form id="ff" class="label">
-      <h2 style="text-align:center">ข้อมูลโภชนาการ</h2>
-      <div id="fields"></div>
-      <button class="full">บันทึกอาหาร</button>
-    </form>
-  </div>
-  <div class="card" id="list"></div>
+<section id="s-memory">
+  <h2>ความทรงจำปี 2026 ของเรา</h2>
+  <div id="frame"></div>
+  <p id="count"></p>
+  <button id="toQuiz">ไปต่อ</button>
 </section>
 
-<section id="shape">
-  <form id="bf" class="card label">
-    <h2>บันทึกสัดส่วน</h2>
-    <label>วันที่<input name="date" type="date" class="wide" required></label>
-    <div id="bfields"></div>
-    <button class="full">บันทึกสัดส่วน</button>
-  </form>
-  <div class="card scroll" id="hist"></div>
+<section id="s-quiz">
+  <img class="bob mid" id="qpic" src="assets/s13.png" alt="">
+  <p id="qno"></p><h2 id="qtext"></h2>
+  <div id="choices"></div>
 </section>
 
-<section id="me">
-  <form id="pf" class="card label" style="border:0">
-    <h2>ข้อมูลของฉัน</h2>
-    <label>เพศ<select name="sex"><option value="f">หญิง</option><option value="m">ชาย</option></select></label>
-    <label>อายุ (ปี)<input name="age" type="number" required></label>
-    <label>ส่วนสูง (ซม.)<input name="height" type="number" step="any" required></label>
-    <label>น้ำหนัก (กก.)<input name="weight" type="number" step="any" required></label>
-    <label>ไขมันในร่างกาย (%)<input name="fat" type="number" step="any" min="3" max="70"></label>
-    <label>ออกกำลังกาย<select name="activity"><option value="1.2">แทบไม่ออก</option><option value="1.375">เบา 1–3 วัน/สัปดาห์</option><option value="1.55">ปานกลาง 3–5 วัน</option><option value="1.725">หนัก 6–7 วัน</option><option value="1.9">หนักมาก / ใช้แรงงาน</option></select></label>
-    <label>วิธีคิด BMR<select name="method"><option value="mifflin">Mifflin-St Jeor</option><option value="fat">Fat mass % (Katch-McArdle)</option></select></label>
-    <label>เป้าที่ตั้งเอง (kcal)<input name="target" type="number" placeholder="อัตโนมัติ"></label>
-    <button class="full">บันทึกข้อมูล</button>
-  </form>
-  <div class="card" id="body"></div>
-  <div class="card"><h2>เชื่อม Google Sheet</h2><input id="url" placeholder="วาง Web app URL (ลงท้าย /exec)" style="width:100%"><button class="full" id="connect">เชื่อมต่อ</button></div>
+<section id="s-env">
+  <h2>มีจดหมายถึงอ้วน</h2>
+  <button id="env" aria-label="เปิดจดหมาย"><img src="assets/s3.png" alt=""></button>
+  <p>จิ้มซองเลยยย เค้าตั้งใจเขียนมากนะ</p>
 </section>
 
-<nav><button data-t="today" class="on">🏠 วันนี้</button><button data-t="food">🥗 อาหาร</button><button data-t="shape">📏 สัดส่วน</button><button data-t="me">🙂 ฉัน</button></nav>
-<div id="toast" role="status"></div>
-<dialog id="load" aria-live="polite"><div class="spin"><i></i><span>🥗</span></div><b id="loadmsg"></b><br><small>รอสักครู่นะ</small></dialog>
-
+<section id="s-letter">
+  <article>
+    <img class="top bob" src="assets/s22.png" alt="">
+    <figure id="bouquet"><img src="image/jig.png" alt="ดอกไม้ที่เค้าให้อ้วน"></figure>
+    <p>ขอบคุณอ้วนมากเลยนะที่เข้ามาในชีวิตของเค้า เค้าดีใจมากที่ได้เจออ้วน ปีนี้เป็นปีที่ดีที่สุดในชีวิตเค้าเลย อ้วนเข้ามาทำให้เค้ามองดอกไม้ทุกช่อมีความหมายที่จะนำไปให้กับอ้วนนะ</p>
+    <p>เค้าอยากดูแลและรักษาอ้วนให้ดีที่สุดเลย อยากอยู่ข้างอ้วน ช่วยเหลืออ้วน และเราสองคนไปเที่ยวด้วยกันหลาย ๆ ที่เลยนะ</p>
+    <p>ขอให้สิ่งร้ายที่ผ่านเข้ามาเป็นเหมือนฝันร้ายที่ค่อย ๆ ผ่านไปนะคับที่รัก</p>
+    <p>สุขสันต์วันปีใหม่นะที่รัก HNY 2027 นะคับ เติบโตไปด้วยกันแบบนี้ไปนาน ๆ เลยนะ</p>
+    <div class="end"><img class="bob" src="assets/s16.png" alt=""><img class="bob" src="assets/s17.png" alt=""></div>
+  </article>
+</section>
+<audio id="bgm" src="sound.mp3" loop preload="auto"></audio>
+<script src="list.js"></script>
+<script src="script.js"></script>
 <script>
-const $=s=>document.querySelector(s);
-// [key, ชื่อ, หน่วย, เป็นรายการย่อย]
-const N=[['cal','พลังงานทั้งหมด','kcal'],['fat','ไขมันทั้งหมด','g'],['satFat','ไขมันอิ่มตัว','g',1],['polyFat','ไขมันไม่อิ่มตัวเชิงซ้อน','g',1],['monoFat','ไขมันไม่อิ่มตัวเชิงเดี่ยว','g',1],['transFat','ไขมันทรานส์','g',1],['chol','คอเลสเตอรอล','mg'],['sodium','โซเดียม','mg'],['potassium','โพแทสเซียม','mg'],['carb','คาร์โบไฮเดรตทั้งหมด','g'],['fiber','ใยอาหาร','g',1],['sugar','น้ำตาล','g',1],['protein','โปรตีน','g'],['price','ราคา','บาท']];
-const B=[['waistUp','เอวบน','นิ้ว'],['waistMid','เอวกลาง (พุง)','นิ้ว'],['waistLow','เอวล่าง','นิ้ว'],['hip','สะโพก','นิ้ว'],['weight','น้ำหนัก','กก.']];
-let db={foods:[],log:[],profile:null},editId=null,byG=false,shown='';
-// หน่วยอาหาร: น้ำหนักต่อ 1 หน่วยเก็บรวมในช่อง unit เช่น "ถ้วย (150 กรัม)"
-function info(f){
-  const m=String(f.unit).match(/^(.*?) \(([\d.]+) กรัม\)$/),name=m?m[1]:String(f.unit),g=m?+m[2]:0;
-  const weigh=name==='กรัม'||name==='มล.';
-  return{name,g,weigh,word:name==='มล.'?'มล.':'กรัม',per:weigh?+f.size:g*f.size};
-}
-function amt(f,q){const u=info(f),n=f.size*q;return`${fmt(n)} ${u.name}${u.g?` (${fmt(n*u.g)} กรัม)`:''}`}
-const toQty=()=>{const f=db.foods.find(x=>String(x.id)===$('#pick').value),n=+$('#qty').value||0;return f&&byG?n/info(f).per:n};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const fmt=n=>(Math.round(n*10)/10).toLocaleString();
-const DEFAULT_URL='https://script.google.com/macros/s/AKfycbwy3ePLgJGDXVqs1OfCUAm1EhnrD_5EC-4Jlp5RpaXX3ODfHOlAi1oL_Q4tX_4qTOucLQ/exec';
-const getUrl=()=>{try{return localStorage.getItem('gs')||DEFAULT_URL}catch(e){return DEFAULT_URL}};
-
-let seq=0,waits=0;
-// เปิดหน้าโหลดเมื่อส่งข้อความมา ปิดเมื่อทุกงานเสร็จ
-function loading(msg){
-  const d=$('#load');waits+=msg?1:-1;
-  if(msg){$('#loadmsg').textContent=msg;if(!d.open)d.showModal()}
-  else if(waits<=0){waits=0;d.close()}
-}
-async function api(body,quiet){
-  const n=++seq;
-  const url=$('#url').value.trim();
-  if(!url){alert('ใส่ Web app URL ในหน้า "ฉัน" ก่อนนะ');return false}
-  if(!quiet)loading(body.a==='save'?'กำลังบันทึก…':body.a==='del'?'กำลังลบ…':'กำลังซิงก์ข้อมูล…');
-  try{
-    const r=await(await fetch(url,{method:'POST',body:JSON.stringify(body)})).json();
-    if(!r.ok)throw r.error;
-    if(n===seq&&JSON.stringify(r)!==JSON.stringify(db)){db=r;render();try{localStorage.setItem('cache',JSON.stringify(r))}catch(e){}}
-    return true;
-  }catch(e){if(!quiet)alert('เชื่อมต่อไม่สำเร็จ: '+e);return false}
-  finally{if(!quiet)loading()}
-}
-
-function calc(p){
-  if(!p||!p.weight)return null;
-  const w=+p.weight,h=+p.height,useFat=p.method==='fat'&&+p.fat>0;
-  const bmr=Math.round(useFat?370+21.6*(100-p.fat)*w/100:10*w+6.25*h-5*p.age+(p.sex==='m'?5:-161));
-  const tdee=Math.round(bmr*p.activity);
-  return{bmi:w/(h/100)**2,bmr,tdee,useFat,target:+p.target||Math.max(bmr,tdee-300)};
-}
-
-function bar(v,c){
-  if(!c)return'<p><small>กรอกข้อมูลในหน้า "ฉัน" เพื่อดูลิมิต</small></p>';
-  const max=Math.max(c.tdee,c.target,v)*1.12,x=n=>n/max*100+'%';
-  const color=v>c.tdee?'#b5443a':v>c.target?'#b86e1c':'#1f7a6d';
-  const marks=[['ขั้นต่ำ (BMR)',c.bmr,'#47688a','BMR'],['เป้าของฉัน',c.target,'#1f7a6d','Target'],['เกินแล้วอ้วน (TDEE)',c.tdee,'#b5443a','TDEE']];
-  const msg=v>c.tdee?'🔥 เกิน TDEE แล้ว':v>c.target?'⚠️ เกินเป้าแล้ว':'💪 ยังอยู่ในเป้า';
-  return`<div class="ring" style="--to:${Math.min(100,v/c.target*100)};--c:${color}"><div><div class="big">${fmt(Math.abs(c.target-v))}</div><small>${v>c.target?'kcal ที่เกินเป้า':'kcal ที่เหลือ'}</small></div></div><p style="text-align:center">${msg}</p>`+
-    `<div class="bar"><b style="width:${x(v)};background:${color}"></b>${marks.map(m=>`<u style="left:${x(m[1])};background:${m[2]}"><em class="${m[3]==='Target'?'low':''}" style="color:${m[2]}">${m[3]}</em></u>`).join('')}</div>`+
-    marks.map(m=>`<div class="row"><small>● <span style="color:${m[2]}">${m[0]}</span></small><small>${fmt(m[1])} kcal</small></div>`).join('')+
-    (c.target<c.bmr?'<p>เป้าที่ตั้งต่ำกว่าพลังงานขั้นต่ำ ควรปรับขึ้น</p>':'');
-}
-
-// มุมมองสรุปสารอาหาร: h=แท่งนอน v=แท่งตั้ง p=วงกลม l=รายการ
-let view='h',total={};
-const COL={fat:'#8b6bc7',satFat:'#b79be3',polyFat:'#d473b4',monoFat:'#ee9ac4',transFat:'#d9534f',carb:'#1fa39a',fiber:'#6bbf59',sugar:'#f2b134',protein:'#f07c41'};
-function nut(t){
-  total=t;
-  const tabs=`<div class="chips">${[['h','แท่งนอน'],['v','แท่งตั้ง'],['p','วงกลม'],['l','รายการ']].map(([k,n])=>`<button type="button" data-c="${k}" class="${view===k?'on':''}">${n}</button>`).join('')}</div>`;
-  const line=([k,n,u,sub])=>`<div class="line" style="padding-left:${sub?20:0}px"><span>${n}</span><span>${fmt(t[k])} ${u}</span></div>`;
-  if(view==='l')return tabs+N.map(line).join('');
-  const rows=N.filter(([k])=>COL[k]&&(view!=='p'||['carb','fat','protein'].includes(k)));
-  const max=Math.max(...rows.map(([k])=>t[k])),sum=rows.reduce((a,[k])=>a+t[k],0);
-  const rest=N.filter(([k])=>!COL[k]).map(line).join('');
-  if(!max)return tabs+'<p><small>ยังไม่มีข้อมูลกรัมสำหรับวาดกราฟ</small></p>'+rest;
-  let out;
-  if(view==='h')out=rows.map(([k,n,u,sub])=>`<div class="hb"><div class="row"><small style="padding-left:${sub?12:0}px">${n}</small><b>${fmt(t[k])} g</b></div><div><i style="width:${t[k]/max*100}%;background:${COL[k]}"></i></div></div>`).join('');
-  else if(view==='v')out=`<div class="scroll"><div class="vb">${rows.map(([k,n])=>`<div><b>${fmt(t[k])}</b><i style="height:${t[k]/max*140}px;background:${COL[k]}"></i><small>${n.replace('ทั้งหมด','').replace('ไขมันไม่อิ่มตัว','ไม่อิ่มตัว')}</small></div>`).join('')}</div></div><small>หน่วย: กรัม</small>`;
-  else{let at=0;const parts=rows.map(([k])=>{const from=at;at+=t[k]/sum*100;return`${COL[k]} ${from}% ${at}%`}).join(',');
-    out=`<div class="pie" style="background:conic-gradient(${parts})"></div>`+rows.map(([k,n])=>`<div class="line"><span><span style="color:${COL[k]}">●</span> ${n}</span><span>${fmt(t[k])} g (${Math.round(t[k]/sum*100)}%)</span></div>`).join('')+'<small>สัดส่วนตามน้ำหนัก (กรัม) ไม่ใช่สัดส่วนแคลอรี่</small>'}
-  return tabs+out+`<div style="margin-top:14px">${rest}</div>`;
-}
-// ตั้งค่าหน้าจอและธีม (จำไว้ในเครื่องนี้)
-let ui={m:innerWidth>=900?'pc':'mobile',theme:'light',key:''};
-try{Object.assign(ui,JSON.parse(localStorage.getItem('ui')))}catch(e){}
-function applyUI(){
-  const h=document.documentElement;h.classList.toggle('pc',ui.m==='pc');h.dataset.theme=ui.theme;
-  document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===ui.m));
-  document.querySelectorAll('button[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===ui.theme));
-  try{localStorage.setItem('ui',JSON.stringify(ui))}catch(e){}
-}
-// แก้ไขมื้อที่บันทึกแล้ว
-let ed=null;
-const chip=(attr,v,text,on)=>`<button type="button" ${attr}="${v}" class="${on?'on':''}">${text}</button>`;
-function drawEd(){
-  const u=info(ed.row);
-  $('#edmode').innerHTML=!u.weigh&&u.per>0?chip('data-eg','0',esc(u.name),!ed.g)+chip('data-eg','1','กรัม',ed.g):`<small>หน่วย: ${esc(u.name)}</small>`;
-  $('#edmeal').innerHTML=['เช้า','กลางวัน','เย็น','ของว่าง'].map(m=>chip('data-em',m,m,ed.meal===m)).join('');
-}
-function openEd(id){
-  const row=db.log.find(l=>String(l.logId)===id);if(!row)return;
-  const u=info(row);ed={row,meal:row.meal,g:u.weigh&&u.per>0};
-  $('#edname').textContent=row.name;
-  $('#edqty').value=Math.round((ed.g?row.qty*u.per:+row.qty)*100)/100;
-  drawEd();$('#ed').showModal();
-}
-// ค้นหาข้อมูลโภชนาการ (ค่าต่อ 100 กรัม)
-let hits=[];
-const USDA={cal:[1008,2047,2048],fat:[1004],satFat:[1258],polyFat:[1293],monoFat:[1292],transFat:[1257],chol:[1253],sodium:[1093],potassium:[1092],carb:[1005],fiber:[1079],sugar:[2000,1063],protein:[1003]};
-const OFF={cal:'energy-kcal',fat:'fat',satFat:'saturated-fat',polyFat:'polyunsaturated-fat',monoFat:'monounsaturated-fat',transFat:'trans-fat',chol:'cholesterol',sodium:'sodium',potassium:'potassium',carb:'carbohydrates',fiber:'fiber',sugar:'sugars',protein:'proteins'};
-const r2=n=>Math.round(n*100)/100;
-async function usda(q){
-  const r=await fetch(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(ui.key||'DEMO_KEY')}&pageSize=8&dataType=${encodeURIComponent('Foundation,SR Legacy,Branded')}&query=${encodeURIComponent(q)}`);
-  if(!r.ok)throw r.status;
-  return((await r.json()).foods||[]).map(f=>{
-    const x={src:'USDA',name:f.description+(f.brandOwner?` (${f.brandOwner})`:''),size:100,unit:/^ml/i.test(f.servingSizeUnit)?'มล.':'กรัม'};
-    for(const k in USDA){const n=USDA[k].map(id=>f.foodNutrients.find(v=>v.nutrientId===id&&v.value!=null)).find(Boolean);if(n)x[k]=r2(n.value)}
-    return x});
-}
-async function off(q){
-  const code=/^\d{8,14}$/.test(q);
-  const r=await fetch(code?`https://world.openfoodfacts.org/api/v2/product/${q}.json`:`https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&search_terms=${encodeURIComponent(q)}`);
-  if(!r.ok&&r.status!==404)throw r.status;
-  const j=await r.json();
-  return(code?(j.product?[j.product]:[]):j.products||[]).map(f=>{
-    const n=f.nutriments||{},x={src:'Open Food Facts',name:[f.product_name,f.brands].filter(Boolean).join(', '),img:f.image_front_small_url||'',size:100,unit:'กรัม'};
-    for(const k in OFF){const v=n[OFF[k]+'_100g'];if(v!=null&&v!=='')x[k]=r2(v*(['chol','sodium','potassium'].includes(k)?1000:1))}
-    return x});
-}
-async function searchWeb(){
-  const q=$('#web').value.trim();if(!q)return;
-  $('#hits').innerHTML='<small>กำลังค้นหา…</small>';
-  const res=await Promise.allSettled([/^\d{8,14}$/.test(q)?Promise.resolve([]):usda(q),off(q)]);
-  hits=res.flatMap(x=>x.value||[]).filter(x=>x.name&&x.cal!=null);
-  const fail=['USDA','Open Food Facts'].filter((n,i)=>res[i].status==='rejected');
-  $('#hits').innerHTML=(fail.length?`<small>เชื่อมต่อ ${fail.join(', ')} ไม่ได้ ลองใหม่ภายหลัง</small>`:'')+
-    (hits.map((h,i)=>`<button type="button" class="hit" data-hit="${i}">${esc(h.name)}<br><small>${h.src}, ${fmt(h.cal)} kcal ต่อ 100 ${h.unit}</small></button>`).join('')||'<p><small>ไม่พบข้อมูล ลองคำอื่น</small></p>');
-}
-function render(){
-  const day=$('#date').value,c=calc(db.profile);
-  const logs=db.log.filter(l=>l.date===day);
-  const t={};N.forEach(([k])=>t[k]=logs.reduce((s,l)=>s+(+l[k]||0)*l.qty,0));
-  const start=new Date(day+'T12:00');start.setDate(start.getDate()-start.getDay());
-  $('#week').innerHTML=['อา','จ','อ','พ','พฤ','ศ','ส'].map((n,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const s=iso(d);
-    return`<button data-day="${s}" class="${s===day?'sel':''} ${db.log.some(l=>l.date===s)?'has':''}">${n}<i></i></button>`}).join('');
-  // โปรตีน 1.5 ก./กก. | ไขมัน 0.8 ก./กก. ของมวลไร้ไขมัน | ที่เหลือเป็นคาร์บ
-  const goal={},pf=db.profile;
-  if(c){goal.protein=Math.round(1.5*pf.weight);
-    if(+pf.fat>0){goal.fat=Math.round(.8*pf.weight*(100-pf.fat)/100);
-      goal.carb=Math.max(0,Math.round((c.target-goal.protein*4-goal.fat*9)/4))}}
-  const macro=[['carb','คาร์บ','#2b8c84'],['fat','ไขมัน','#7d6596'],['protein','โปรตีน','#d27f3c']];
-  $('#sum').innerHTML=`<div class="card hero"><div class="row"><div>แคลอรี่<div class="big">${fmt(t.cal)} <small>kcal</small></div></div><div style="text-align:right">ใช้เงินไป<div class="big">฿${fmt(t.price)}</div></div></div>${bar(t.cal,c)}</div>
-  <div class="card macro">${macro.map(([k,n,col])=>`<div>${n}<br><b>${fmt(t[k])} g</b>${goal[k]!=null?` <small>/ ${goal[k]}</small>`:''}<div class="bar thin"><b style="width:${goal[k]?Math.min(100,t[k]/goal[k]*100):0}%;background:${col}"></b></div></div>`).join('')}${c&&goal.fat==null?'<small style="grid-column:1/-1">กรอกไขมันในร่างกาย (%) เพื่อคำนวณเป้าไขมันและคาร์บ</small>':''}</div>
-  <details class="card" id="nutbox" ${($('#nutbox')?$('#nutbox').open:ui.m==='pc')?'open':''}><summary><b>สรุปสารอาหารวันนี้</b></summary><div id="nut">${nut(t)}</div></details>`;
-  const item=(f,info,btns)=>`<div class="item">${/^https:/.test(f.img)?`<img src="${esc(f.img)}" alt="">`:''}<div><b>${esc(f.name)}</b><br><small>${info}</small></div>${btns}</div>`;
-  $('#meals').innerHTML='<h2>มื้ออาหาร</h2>'+(logs.map(l=>item(l,`${esc(l.meal)}, ${esc(amt(l,l.qty))}, ${fmt(l.cal*l.qty)} kcal, ฿${fmt(l.price*l.qty)}`,`<button class="plain" data-log="${esc(l.logId)}">แก้ไข</button><button class="plain" data-del="Log" data-id="${esc(l.logId)}">ลบ</button>`)).join('')||'<small>ยังไม่มีรายการ เลือกอาหารด้านบนเพื่อบันทึก</small>');
-  $('#pick').innerHTML=db.foods.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} (${fmt(f.cal)} kcal)</option>`).join('')||'<option value="">เพิ่มอาหารในหน้า "อาหาร" ก่อน</option>';
-  if(db.foods.some(f=>String(f.id)===picked))$('#pick').value=picked;
-  $('#list').innerHTML='<h2>คลังอาหาร</h2>'+db.foods.map(f=>item(f,`ต่อ ${esc(amt(f,1))}, ${fmt(f.cal)} kcal, ฿${fmt(f.price)}`,`<button class="plain" data-edit="${esc(f.id)}">แก้ไข</button><button class="plain" data-del="Foods" data-id="${esc(f.id)}">ลบ</button>`)).join('');
-  $('#body').innerHTML=c?`<h2>ผลคำนวณ</h2><div class="line"><span>BMI</span><b>${c.bmi.toFixed(1)} (${c.bmi<18.5?'ผอม':c.bmi<23?'ปกติ':c.bmi<25?'ท้วม':c.bmi<30?'อ้วนระดับ 1':'อ้วนระดับ 2'})</b></div><div class="line"><span>BMR (${c.useFat?'Fat mass %':'Mifflin'})</span><b>${fmt(c.bmr)} kcal</b></div><div class="line"><span>TDEE</span><b>${fmt(c.tdee)} kcal</b></div><small>ค่าทั้งหมดเป็นการประมาณ</small>`:'<small>ยังไม่มีข้อมูล</small>';
-  const rows=[...(db.body||[])].sort((a,b)=>String(b.date).localeCompare(a.date));
-  const cell=(r,i,k)=>{if(r[k]===''||r[k]==null)return'<td>-</td>';
-    const old=rows.slice(i+1).find(o=>o[k]!==''&&o[k]!=null),diff=old?Math.round((r[k]-old[k])*10)/10:0;
-    return`<td>${fmt(+r[k])}${diff?`<small>${diff>0?'▲':'▼'} ${Math.abs(diff)}</small>`:''}</td>`};
-  $('#hist').innerHTML='<h2>ประวัติสัดส่วน</h2>'+(rows.length?`<table><tr><th>วันที่</th>${B.map(([k,n])=>`<th>${n}</th>`).join('')}<th></th></tr>${rows.map((r,i)=>`<tr><td>${esc(r.date)}</td>${B.map(([k])=>cell(r,i,k)).join('')}<td><button class="plain" data-del="Body" data-id="${esc(r.id)}">ลบ</button></td></tr>`).join('')}</table>`:'<small>ยังไม่มีบันทึก</small>');
-  sync();
-}
-let picked='';
-function sync(){
-  document.querySelectorAll('select').forEach(s=>{
-    let box=s.nextElementSibling;
-    if(!box||!box.dataset.box){box=document.createElement('div');box.dataset.box=1;box.className=s.id==='pick'?'foods':'chips';s.after(box)}
-    const q=$('#find').value.toLowerCase();
-    box.innerHTML=[...s.options].map(o=>{
-      const f=s.id==='pick'&&db.foods.find(x=>String(x.id)===o.value);
-      if(f&&!String(f.name).toLowerCase().includes(q))return'';
-      const inner=f?`${/^https:/.test(f.img)?`<img src="${esc(f.img)}" alt="">`:'<i>🍲</i>'}<b>${esc(f.name)}</b><small>ต่อ ${esc(amt(f,1))}</small><small>${fmt(f.cal)} kcal, ฿${fmt(f.price)}</small>`:esc(o.text);
-      return`<button type="button" data-v="${esc(o.value)}" class="${o.selected?'on':''}">${inner}</button>`}).join('');
+(() => {
+  const music = document.getElementById('bgm'), frame = document.getElementById('frame');
+  const play = () => { if (music.paused) music.play().catch(() => {}); };
+  addEventListener('pointerdown', play);
+  addEventListener('pointerup', play);
+  // เปิดเสียงวิดีโอ = พักเพลง
+  document.addEventListener('volumechange', e => { if (e.target.tagName === 'VIDEO' && !e.target.muted) music.pause(); }, true);
+  // เปลี่ยนรูปหรือออกจากหน้าความทรงจำ = เล่นเพลงต่อ
+  new MutationObserver(play).observe(frame, { childList: true });
+  // เปลี่ยนคำที่ script.js ใส่ ให้เป็นคำพูดของเรา
+  const reword = (id, make) => {
+    const el = document.getElementById(id);
+    new MutationObserver(() => {
+      const t = make(el.textContent);
+      if (t && t !== el.textContent) el.textContent = t;
+    }).observe(el, { childList: true });
+  };
+  reword('count', t => {
+    if (!t.includes('(')) return;
+    const talk = t.includes('วิดีโอ') ? 'อยากฟังเสียงก็จิ้มทีนึง จิ้มอีกทีไปต่อน้า' : 'ดูพอแล้วก็จิ้มรูปดูอันต่อไปได้นะ';
+    return t.split(' (')[0] + '  ' + talk;
   });
-  const un=$('#ff [name=unit]');
-  if(un){const w=un.value==='กรัม'||un.value==='มล.';$('#gpu').style.display=w?'none':'';$('#gpu span').textContent=`1 ${un.value} หนักกี่กรัม`}
-  preview();
-}
-function preview(){
-  const f=db.foods.find(x=>String(x.id)===$('#pick').value),u=f&&info(f);
-  if(f&&String(f.id)!==shown){shown=String(f.id);byG=u.weigh&&u.per>0;$('#qty').value=byG?u.per:1}
-  if(f&&byG&&!(u.per>0)){byG=false;$('#qty').value=1}
-  const q=toQty();
-  $('#basis').innerHTML=f?`<small>บันทึกไว้เป็น: <b>${amt(f,1)}</b> = ${fmt(f.cal)} kcal</small>`:'';
-  $('#mode').style.display=f&&!u.weigh&&u.per>0?'':'none';
-  if(f){const [a,b]=$('#mode').children;a.textContent='ใส่เป็น'+u.name;b.textContent='ใส่เป็นกรัม';a.className=byG?'':'on';b.className=byG?'on':''}
-  $('#qty').setAttribute('aria-label',f?'จำนวน'+(byG?u.word:u.name):'จำนวน');
-  $('#pre').textContent=f?`${byG?u.word:u.name}: ${fmt(f.cal*q)} kcal, ฿${fmt(f.price*q)}`:'';
-}
-let timer;
-window.alert=m=>{(document.querySelector('dialog[open]:not(#load)')||document.body).append($('#toast'));$('#toast').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4000)};
-function party(el){const r=el.getBoundingClientRect();
-  for(let i=0;i<14;i++){const s=document.createElement('span');s.className='pop';s.textContent=['🥑','🍓','🥕','✨'][i%4];
-    s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top}px;--x:${Math.random()*260-130}px;--y:${-Math.random()*220}px`;
-    document.body.append(s);setTimeout(()=>s.remove(),1000)}}
-
-$('#fields').innerHTML=`<label>ชื่อ<input class="wide" name="name" required></label><label>ลิงก์รูป<input class="wide" name="img" type="url" placeholder="https://"></label><label>หนึ่งหน่วยบริโภค<span><input name="size" type="number" step="any" min="0" required style="width:80px"> <select name="unit">${['กรัม','มล.','ชิ้น','ถ้วย','แก้ว','จาน','ช้อนโต๊ะ','ซอง','ขวด','กล่อง'].map(u=>`<option>${u}</option>`).join('')}</select></span></label><label id="gpu"><span></span><span><input name="gpu" type="number" step="any" min="0" placeholder="ไม่บังคับ"> <small>กรัม</small></span></label><p><b>คุณค่าต่อหนึ่งหน่วยบริโภค</b></p>`+
-  N.map(([k,n,u,sub])=>`<label class="${sub?'sub':''}">${n}<span><input name="${k}" type="number" step="any" min="0" ${k==='cal'?'required':''}> <small>${u}</small></span></label>`).join('');
-
-$('#ff').onsubmit=async e=>{e.preventDefault();const f=e.target;
-  const row=Object.fromEntries(new FormData(f));row.id=editId||'f'+Date.now();
-  if(+row.gpu>0&&row.unit!=='กรัม'&&row.unit!=='มล.')row.unit+=` (${+row.gpu} กรัม)`;
-  delete row.gpu;
-  if(await api({a:'save',sheet:'Foods',row})){f.reset();editId=null;sync();alert('บันทึกอาหารแล้ว 🎉')}};
-$('#bfields').innerHTML=B.map(([k,n,u])=>`<label>${n}<span><input name="${k}" type="number" step="any" min="0"> <small>${u}</small></span></label>`).join('');
-$('#bf').date.value=iso(new Date());
-$('#bf').onsubmit=async e=>{e.preventDefault();const f=e.target,row=Object.fromEntries(new FormData(f));
-  if(B.every(([k])=>row[k]===''))return alert('กรอกอย่างน้อย 1 ค่า');
-  const old=(db.body||[]).find(r=>r.date===row.date);
-  row.id=old?old.id:'b'+row.date;
-  if(old)B.forEach(([k])=>{if(row[k]==='')row[k]=old[k]});
-  if(await api({a:'save',sheet:'Body',row})){B.forEach(([k])=>f[k].value='');alert('บันทึกสัดส่วนแล้ว')}};
-$('#pf').onsubmit=async e=>{e.preventDefault();
-  if(await api({a:'save',sheet:'Profile',row:{id:'me',...Object.fromEntries(new FormData(e.target))}}))alert('บันทึกแล้ว')};
-$('#eat').onclick=async e=>{
-  const f=db.foods.find(x=>String(x.id)===$('#pick').value),qty=toQty();
-  if(!f||!(qty>0))return;
-  e.target.disabled=true;
-  if(await api({a:'save',sheet:'Log',row:{...f,logId:'l'+Date.now(),date:$('#date').value,meal:$('#meal').value,qty}})){party(e.target);alert('บันทึกมื้อแล้ว')}
-  e.target.disabled=false};
-function fill(form,data){[...form.elements].forEach(i=>{if(i.name&&data[i.name]!=null)i.value=data[i.name]});sync()}
-async function connect(){
-  if(await api({a:'all'})){try{localStorage.setItem('gs',$('#url').value.trim())}catch(e){}
-    if(db.profile)fill($('#pf'),db.profile)}
-}
-$('#connect').onclick=connect;
-$('#date').onchange=render;
-$('#find').oninput=sync;$('#qty').oninput=preview;
-document.querySelectorAll('label>select, label>span>select').forEach(s=>{const l=s.closest('label'),d=document.createElement('div');d.className='field';d.append(...l.childNodes);l.replaceWith(d)});
-const hr=new Date().getHours();$('#meal').value=hr<11?'เช้า':hr<15?'กลางวัน':hr<21?'เย็น':'ของว่าง';
-document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.v!==undefined){const s=b.parentElement.previousElementSibling;s.value=d.v;if(s.id==='pick')picked=d.v;sync()}
-  if(d.q){const step=byG?10:.5;$('#qty').value=Math.max(step,Math.round((+$('#qty').value+Math.sign(d.q)*step)*10)/10);preview()}
-  if(d.g!==undefined){const f=db.foods.find(x=>String(x.id)===$('#pick').value),g=d.g==='1';
-    if(f&&g!==byG){const per=info(f).per,n=+$('#qty').value||0;byG=g;$('#qty').value=Math.round((g?n*per:n/per)*100)/100;preview()}}
-  if(d.t){document.querySelectorAll('section,nav button').forEach(x=>x.classList.toggle('on',x.id===d.t||x===b))}
-  if(b.id==='gear')$('#set').showModal();
-  if(d.close!==undefined)b.closest('dialog').close();
-  if(d.m){ui.m=d.m;applyUI();if($('#nutbox'))$('#nutbox').open=ui.m==='pc'}
-  if(d.theme){ui.theme=d.theme;applyUI()}
-  if(d.log)openEd(d.log);
-  if(d.eg!==undefined){const g=d.eg==='1';if(g!==ed.g){const per=info(ed.row).per,n=+$('#edqty').value||0;ed.g=g;$('#edqty').value=r2(g?n*per:n/per);drawEd()}}
-  if(d.em){ed.meal=d.em;drawEd()}
-  if(b.id==='edsave'){const n=+$('#edqty').value;
-    if(!(n>0))return alert('ใส่ปริมาณให้มากกว่า 0');
-    b.disabled=true;
-    api({a:'save',sheet:'Log',row:{...ed.row,meal:ed.meal,qty:ed.g?n/info(ed.row).per:n}}).then(ok=>{b.disabled=false;if(ok){$('#ed').close();alert('แก้ไขมื้อแล้ว')}})}
-  if(b.id==='websearch')searchWeb();
-  if(d.hit){const {src,...x}=hits[d.hit];editId=null;$('#ff').reset();fill($('#ff'),x);$('#ff').scrollIntoView({behavior:'smooth'});alert('ดึงข้อมูลแล้ว ตรวจค่า ใส่ราคา แล้วกดบันทึกอาหาร')}
-  if(d.c){view=d.c;$('#nut').innerHTML=nut(total)}
-  if(d.day){$('#date').value=d.day;render()}
-  if(d.del&&confirm('ลบรายการนี้?'))api({a:'del',sheet:d.del,id:d.id});
-  if(d.edit){editId=d.edit;const f=db.foods.find(f=>String(f.id)===d.edit),u=info(f);$('#ff').reset();fill($('#ff'),{...f,unit:u.name,gpu:u.g||''});scrollTo(0,0)}
-};
-$('#key').value=ui.key;$('#key').onchange=e=>{ui.key=e.target.value.trim();applyUI()};
-$('#web').onkeydown=e=>{if(e.key==='Enter')searchWeb()};
-applyUI();
-$('#load').oncancel=e=>e.preventDefault();
-$('#date').value=iso(new Date());
-$('#url').value=getUrl();
-render();
-try{const c=JSON.parse(localStorage.getItem('cache'));if(c){db=c;render();if(db.profile)fill($('#pf'),db.profile)}}catch(e){}
-if(getUrl())connect();
-const refresh=()=>{if(!document.hidden&&getUrl())api({a:'all'},true)};
-document.addEventListener('visibilitychange',refresh);
-setInterval(refresh,60000);
+  reword('hint', t => {
+    if (!t.startsWith('ติดแล้ว')) return null;
+    document.getElementById('stage').classList.add('lit'); // ซ่อนคำบนกลักไม้ขีด ไม่ให้ก้านไม้ทับ
+    return 'เย้ ติดแล้ว! เอาไฟไปจุดหัวใจที่ปลายเชือกให้หน่อยน้า';
+  });
+})();
 </script>
-</body>
-</html>
+<style>
+#frame{display:none}
+#s-memory{justify-content:flex-start}
+#s-memory>*{position:relative;z-index:3}
+#s-memory.on{animation:none}
+#pile{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#pile div{position:absolute;background:#fffaf4;padding:6px 6px 18px;border-radius:6px;box-shadow:0 4px 14px #0006;pointer-events:auto;cursor:pointer}
+#pile img,#pile video{width:100%;height:100%;object-fit:cover;display:block}
+#big{position:fixed;inset:0;z-index:8;background:#0d0b24ee;display:none;place-items:center}
+#big>*{max-width:92vw;max-height:86dvh}
+/* จัดให้พอดีจอมือถือ */
+html,body{overflow-x:hidden}
+section{box-sizing:border-box}
+section h1,section h2,section p,#choices,article{max-width:min(92vw,400px);margin-left:auto;margin-right:auto;box-sizing:border-box}
+section h1{font-size:clamp(22px,7vw,30px)}
+section h2{font-size:clamp(19px,5.8vw,25px)}
+img{max-width:100%}
+#big>*{max-width:min(92vw,400px)!important}
+#s-env{z-index:3}
+#s-env.onpile{justify-content:flex-end;padding-bottom:14dvh}
+#s-env.onpile h2{display:none}
+#s-env.onpile #env img{width:190px}
+#s-env.on #env{animation:sprout .9s cubic-bezier(.3,1.6,.5,1),wiggle 1.6s 1s infinite}
+#s-env p{background:#2a1638dd;padding:4px 14px;border-radius:20px}
+/* ปลายชนวนเป็นหัวใจ มีเชือกต่อเข้ากล่อง */
+#fuse{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#fuse::before,#fuse::after{content:""!important;position:absolute!important;display:block}
+#fuse::before{inset:-15%;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 35C6 26 3 19 3 13.5C3 8 7 5 11.500 5C15.500 5 18.500 7.500 20 11C21.500 7.500 24.500 5 28.500 5C33 5 37 8 37 13.500C37 19 34 26 20 35Z' fill='%23ff7fa8' stroke='%23fff3c4' stroke-width='3'/%3E%3Ccircle cx='12' cy='13' r='3' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 8px #ffd66b);animation:beat .9s ease-in-out infinite alternate}
+#fuse::after{left:50%;top:0;width:180%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30C25 62 55 2 98 20' fill='none' stroke='%23c98a5e' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M0 30C25 62 55 2 98 20' fill='none' stroke='%23ffe3b8' stroke-width='3' stroke-dasharray='5 6'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+@keyframes beat{to{transform:scale(1.18);filter:drop-shadow(0 0 16px #ffd66b)}}
+#stage.lit #box{color:transparent!important}
+#bouquet{margin:6px auto 10px;width:min(48%,170px)}
+#bouquet img{display:block;width:100%;height:auto}
+#puzzle{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:16px;box-sizing:border-box;overflow:auto;background:linear-gradient(#0d0b24,#2a1638 55%,#6e2a55);text-align:center}
+#puzzle h2,#puzzle p{margin:0}
+#board{position:relative;flex:none;user-select:none;-webkit-user-select:none}
+#board svg{position:absolute;left:0;top:0;fill:#ffffff12;stroke:#ffc2d899;stroke-width:1.5;stroke-dasharray:4 4}
+.piece{position:absolute;left:0;top:0;pointer-events:none;transition:transform .25s;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 4px #0008)}
+.piece i{display:block;pointer-events:auto;cursor:grab;touch-action:none}
+.piece.drag{z-index:3;transition:none}
+.piece.set{z-index:0;filter:drop-shadow(0 0 1px #fff)}
+.piece.set i{pointer-events:none}
+#board.done svg{display:none}
+#prize{max-width:min(86vw,340px);max-height:60dvh;border-radius:12px;animation:sprout .8s cubic-bezier(.3,1.6,.5,1)}
+#puzzle .go{font:600 18px Mali,sans-serif;background:#ff7fa8;color:#fff;border:0;border-radius:30px;padding:10px 28px;cursor:pointer}
+@keyframes sprout{from{transform:scale(0) translateY(80px)}}
+</style>
+<div id="pile"></div><div id="big"></div>
+<script>
+(() => {
+  const pile = $('pile'), big = $('big'), env = $('s-env');
+  let list = [], n = 0, rain;
+  const media = src => {
+    const el = document.createElement(isVideo(src) ? 'video' : 'img');
+    el.src = src;
+    if (isVideo(src)) el.autoplay = el.muted = el.loop = el.playsInline = true;
+    return el;
+  };
+  big.onclick = () => { big.style.display = 'none'; big.replaceChildren(); if ($('bgm').paused) $('bgm').play().catch(() => {}); };
+  const phoneW = () => Math.min(innerWidth, 430); // กว้างไม่เกินจอมือถือ
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let lanes = [];
+  // สุ่มช่องแบบสับไพ่ รูปจะกระจายทั่ว ไม่กองอยู่ฝั่งเดียว
+  const lane = () => {
+    if (!lanes.length) lanes = [0, 1, 2, 3, 4].sort(() => Math.random() - .5);
+    return lanes.pop();
+  };
+  function drop(animate) {
+    const src = list[n], i = n++;
+    const W = phoneW(), left = (innerWidth - W) / 2;
+    const w = W * rand(.27, .33), h = w * 1.2;
+    const x = left + Math.max(0, Math.min(W - w, lane() / 4 * (W - w) + rand(-18, 18)));
+    const heap = Math.min(innerHeight * .3, 30 + i * 8);
+    const y = innerHeight - h - Math.random() * heap;
+    const tilt = rand(-14, 14);
+    const card = document.createElement('div');
+    card.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${tilt}deg)`;
+    card.append(media(src));
+    card.onclick = () => {
+      const el = media(src);
+      big.replaceChildren(el); big.style.display = 'grid';
+      if (isVideo(src)) el.muted = false;
+    };
+    pile.append(card);
+    if (!animate) return;
+    // โยกเบา ๆ แต่ละใบโยกไม่เท่ากันและเร็วไม่เท่ากัน
+    const sway = rand(5, 14) * (Math.random() < .5 ? -1 : 1), turn = rand(2, 5);
+    const swings = rand(1.5, 3), fall = y + h;
+    const frames = [];
+    for (let k = 0; k <= 20; k++) {
+      const p = k / 20, wave = Math.sin(p * swings * Math.PI * 2) * (1 - p);
+      frames.push({ transform: `translate(${wave * sway}px, ${-fall * (1 - p)}px) rotate(${tilt + wave * turn}deg)` });
+    }
+    card.animate(frames, { duration: rand(4500, 7000), fill: 'backwards', easing: 'linear' });
+  }
+  window.startMemory = async () => {
+    list = (await mediaReady).filter(src => !/(^|\/)jig(z\.jpg|\.png)$/i.test(src));
+    if (stopped) return;
+    if (!list.length) { $('count').textContent = 'ยังไม่เจอรูปในโฟลเดอร์ image'; return; }
+    $('count').textContent = 'อยากดูรูปไหนชัด ๆ ก็จิ้มได้เลยน้า';
+    // ร่วงทีละใบ เว้นจังหวะไม่เท่ากัน
+    const next = () => {
+      drop(true);
+      if (n < list.length) rain = setTimeout(next, rand(250, 800));
+      else rain = setTimeout(() => $('toQuiz').textContent = 'ดูครบแล้ว ไปต่อกัน', 7000);
+    };
+    next();
+  };
+  $('toQuiz').addEventListener('click', () => { clearTimeout(rain); pile.style.display = 'none'; });
+
+  // ซองจดหมายงอกบนกองรูป
+  const open = $('env').onclick, hint = env.querySelector('p');
+  let scattered = false;
+  new MutationObserver(() => {
+    if (!env.classList.contains('on') || scattered || env.classList.contains('onpile')) return;
+    pile.style.display = '';
+    while (n < list.length) drop(false);
+    env.classList.add('onpile');
+    hint.textContent = 'มีอะไรงอกขึ้นมาไม่รู้ ลองจิ้มดูสิอ้วน';
+  }).observe(env, { attributes: true, attributeFilter: ['class'] });
+  // ด่านจิ๊กซอว์ 3x3 ก่อนเปิดจดหมาย
+  function startPuzzle(done) {
+    if ($('puzzle')) return;
+    const box = document.createElement('div');
+    box.id = 'puzzle';
+    const el = (tag, props) => Object.assign(document.createElement(tag), props);
+    const finish = () => { box.remove(); done(); };
+    const img = new Image();
+    img.onerror = finish; // ถ้าไม่เจอรูป ข้ามไปจดหมายเลย
+    img.onload = () => {
+      const ratio = img.naturalWidth / img.naturalHeight;
+      const title = el('h2', { textContent: 'ต่อรูปให้เค้าก่อนน้า' });
+      const tip = el('p', { textContent: 'ลากชิ้นจิ๊กซอว์ขึ้นไปวางให้ถูกช่องนะอ้วน' });
+      const SW = Math.min(innerWidth - 16, 390);
+      const W = Math.min(SW * .84, 330, (innerHeight - 150) * ratio / 1.7), H = W / ratio;
+      const pw = W / 3, ph = H / 3, t = Math.min(pw, ph), m = t * .26;
+      const bx = (SW - W) / 2, by = m;
+      // ขอบที่ชิ้นติดกันใช้ร่วมกัน: 1 = ปุ่มยื่น, -1 = เว้า
+      const coin = () => Math.random() < .5 ? 1 : -1;
+      const across = [0, 1].map(() => [coin(), coin(), coin()]);
+      const down = [0, 1, 2].map(() => [coin(), coin()]);
+      const edge = (x0, y0, x1, y1, sign) => {
+        if (!sign) return `L${x1} ${y1}`;
+        const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+        const at = (u, v) => `${x0 + dx * u + dy / len * v * t * sign} ${y0 + dy * u - dx / len * v * t * sign}`;
+        return `L${at(.37, 0)}C${at(.47, .02)} ${at(.28, .23)} ${at(.5, .23)}C${at(.72, .23)} ${at(.53, .02)} ${at(.63, 0)}L${x1} ${y1}`;
+      };
+      const shape = (r, c) => {
+        const x = m, y = m, X = m + pw, Y = m + ph;
+        return `M${x} ${y}` + edge(x, y, X, y, r ? -across[r - 1][c] : 0)
+          + edge(X, y, X, Y, c < 2 ? down[r][c] : 0)
+          + edge(X, Y, x, Y, r < 2 ? across[r][c] : 0)
+          + edge(x, Y, x, y, c ? -down[r][c - 1] : 0) + 'Z';
+      };
+      // ถาดวางชิ้นใต้กระดาน 2 แถว
+      const cellW = SW / 5, k = Math.min(1, cellW / (pw + m));
+      const cellH = (ph + 2 * m) * k, trayY = by + H + m + 6;
+      const board = el('div', { id: 'board' });
+      board.style.cssText = `width:${SW}px;height:${trayY + cellH * 2}px`;
+      let guide = '';
+      const slots = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - .5);
+      const pieces = [];
+      let placed = 0;
+      const win = () => {
+        board.classList.add('done');
+        tip.textContent = 'เก่งมากเลยอ้วน!';
+        setTimeout(() => {
+          const prize = el('img', { id: 'prize', src: 'image/jig.png', alt: 'ดอกไม้' });
+          const go = el('button', { className: 'go', textContent: 'รับดอกไม้ แล้วอ่านจดหมาย', onclick: finish });
+          title.textContent = 'ดอกไม้ช่อนี้ให้อ้วนนะ';
+          box.replaceChildren(title, prize, go);
+        }, 1600);
+      };
+      slots.forEach((slot, v) => {
+        const r = Math.floor(v / 3), c = v % 3, d = shape(r, c);
+        const hx = bx + c * pw - m, hy = by + r * ph - m; // ตำแหน่งที่ถูกต้อง
+        guide += `<path d="${d}" transform="translate(${hx} ${hy})"/>`;
+        const row = Math.floor(slot / 5), col = slot % 5;
+        const tx = (col + .5 + row * .5) * cellW - (pw / 2 + m), ty = trayY + (row + .5) * cellH - (ph / 2 + m);
+        const wrap = el('div', { className: 'piece' }), cut = el('i', {});
+        cut.dataset.v = v;
+        cut.style.cssText = `width:${pw + 2 * m}px;height:${ph + 2 * m}px;clip-path:path('${d}');background:url("${img.src}") ${m - c * pw}px ${m - r * ph}px/${W}px ${H}px no-repeat`;
+        const move = (x, y, scale) => wrap.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+        move(tx, ty, k);
+        let grab = null;
+        cut.onpointerdown = e => {
+          const o = board.getBoundingClientRect();
+          grab = { x: e.clientX - o.left - (pw / 2 + m), y: e.clientY - o.top - (ph / 2 + m), ox: e.clientX, oy: e.clientY };
+          cut.setPointerCapture(e.pointerId);
+          wrap.classList.add('drag');
+          move(grab.x, grab.y, 1);
+        };
+        let at = null;
+        cut.onpointermove = e => {
+          if (!grab) return;
+          at = { x: grab.x + e.clientX - grab.ox, y: grab.y + e.clientY - grab.oy };
+          move(at.x, at.y, 1);
+        };
+        cut.onpointerup = cut.onpointercancel = () => {
+          if (!grab) return;
+          const q = at || grab;
+          grab = at = null;
+          wrap.classList.remove('drag');
+          if (Math.hypot(q.x - hx, q.y - hy) < t * .4) {
+            move(hx, hy, 1);
+            wrap.classList.add('set');
+            if (++placed === 9) win();
+          } else move(tx, ty, k);
+        };
+        wrap.append(cut);
+        pieces.push(wrap);
+      });
+      board.innerHTML = `<svg width="${SW}" height="${trayY}">${guide}</svg>`;
+      board.append(...pieces);
+      box.append(title, tip, board);
+      document.body.append(box);
+    };
+    img.src = 'image/jigz.jpg';
+  }
+  $('env').onclick = () => {
+    if (scattered) return startPuzzle(() => open.call($('env')));
+    scattered = true;
+    for (const c of pile.children) {
+      const r = c.getBoundingClientRect();
+      const dx = (r.left + r.width / 2 - innerWidth / 2) * 3 + Math.random() * 200 - 100;
+      c.animate({ transform: `translate(${dx}px, ${-Math.random() * innerHeight - 100}px) rotate(${Math.random() * 720 - 360}deg)`, opacity: 0 },
+        { duration: 1100, easing: 'ease-out', fill: 'forwards' });
+    }
+    setTimeout(() => pile.remove(), 1200);
+    burst();
+    env.classList.remove('onpile');
+    hint.textContent = 'จิ้มอีกที เค้าตั้งใจเขียนมากนะ';
+  };
+})();
+</script>
+</body></html>
